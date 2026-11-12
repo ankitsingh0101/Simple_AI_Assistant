@@ -1,0 +1,75 @@
+ChatCompletion(
+    id='chatcmpl-447',
+    choices=[
+        Choice(
+            finish_reason='tool_calls',
+            index=0,
+            logprobs=None,
+            message=ChatCompletionMessage(
+                content='',
+                refusal=None,
+                role='assistant',
+                annotations=None,
+                audio=None,
+                function_call=None,
+                tool_calls=[
+                    ChatCompletionMessageFunctionToolCall(
+                        id='call_t6a1131d',
+                        function=Function(
+                            arguments='{}',
+                            name='get_current_time'
+                        ),
+                        type='function',
+                        index=0
+                    )
+                ],
+                reasoning=(
+                    "Okay, the user is asking for the current time. "
+                    "Let me check the tools provided.\n\n"
+                    "There's a function called get_current_time that returns "
+                    "the current date and time in a formatted string. "
+                    "The other tool is get_city_weather, which isn't relevant "
+                    "here since the user didn't mention a city.\n\n"
+                    "So I need to call get_current_time with no arguments. "
+                    "The function's parameters are empty, as shown in the "
+                    "tool definition. The arguments JSON should be an empty object.\n\n"
+                    "I'll structure the tool call inside the tool_call XML tags. "
+                    "Just need to specify the name as \"get_current_time\" "
+                    "and arguments as {}.\n\n"
+                    "Wait, the user said \"Hi, what is current time?\" so no city "
+                    "involved. Yep, only get_current_time is needed here. "
+                    "Let me make sure the JSON is correctly formatted. "
+                    "The tool call should be: "
+                    "{\"name\": \"get_current_time\", \"arguments\": {}}.\n\n"
+                    "No other functions are necessary. Keep it under 20 words "
+                    "for the response. The response here is the tool call itself, "
+                    "but as per instructions, the assistant's response should "
+                    "be the tool_call XML.\n"
+                )
+            )
+        )
+    ],
+    created=1793790265,
+    model='qwen3:4b',
+    object='chat.completion',
+    metadata=None,
+    system_fingerprint='fp_ollama',
+    usage=CompletionUsage(
+        completion_tokens=244,
+        prompt_tokens=199,
+        total_tokens=443,
+        completion_tokens_details=CompletionTokensDetails(
+            reasoning_tokens=None,
+            audio_tokens=None,
+            accepted_prediction_tokens=None,
+            rejected_prediction_tokens=None
+        ),
+        prompt_tokens_details=PromptTokensDetails(
+            audio_tokens=None,
+            cached_tokens=0,
+            cache_write_tokens=0,
+            text_tokens=None,
+            image_tokens=None
+        )
+    )
+)
