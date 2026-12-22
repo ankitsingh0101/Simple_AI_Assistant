@@ -1,9 +1,14 @@
+#standard libraries imports
+import os
+from types import SimpleNamespace
+
+#Third-party imports
 from openai import OpenAI
 from dotenv import load_dotenv
-from tools import TOOLS, FUNCTION_NAME_TO_FUNCTION_MAP
-from utilities.utilities import log
-import json
-import os
+
+#Local modules
+from tools import TOOLS, run_tool
+from Utilities.utilities import log
 
 
 load_dotenv() #by default it will look for .env file in the current directory
@@ -33,6 +38,78 @@ messages.append(
     }
 )
 
+def stream_chat(history):
+    stream = client.chat.completions.create(
+        model=os.getenv("MODEL"),
+        messages=history,
+        tools=TOOLS,
+        stream=True,
+        )
+    full_response = ""
+    calls= {}
+    label_printed = False
+
+    try:
+        #Streaming started
+        for chunk in stream:
+            if not chunk.choices:
+                continue
+
+            delta = chunk.choices[0].delta
+
+            #1.Content Streaming
+            if delta.content:
+                if not label_printed:
+                    print("🤖 Assistant: ", end="", flush=True)
+                    label_printed = True
+                print(delta.content, end="", flush=True)
+                full_response += delta.content
+
+            #2.Tool Calls Streaming
+            for tc in (delta.tool_calls or []):
+                obj = calls.setdefault(
+                    tc.index,
+                    SimpleNamespace(id=None, function=SimpleNamespace(name="", arguments="")),
+                )
+                if tc.id:
+                    obj.id = tc.id
+                if tc.function and tc.function.name:
+                    obj.function.name += tc.function.name
+                if tc.function and tc.function.arguments:
+                    obj.function.arguments += tc.function.arguments
+
+    except KeyboardInterrupt:
+        print("\n {Streaming interrupted by user.}")
+        calls_list = {}
+
+    if label_printed:
+        print()  # Move to the next line after streaming content
+
+    calls_list = []
+    for key in sorted(calls):
+        calls_list.append(calls[key])
+    
+    return full_response, calls_list
+        
+
+
+def build_tool_calls_payload(tool_calls):
+    """
+    Convert our collected tool calls  into the dict format that the API expects insidee the assistant message.
+    """
+    payload = []
+    for tool_call in tool_calls:
+        tool_call_dict = {
+            "id": tool_call.id,
+            "function": {
+                "name": tool_call.function.name,
+                "arguments": tool_call.function.arguments,
+            },
+        }
+        payload.append(tool_call_dict)
+    return payload
+
+
 
 while True:
 
@@ -50,64 +127,27 @@ while True:
     )
 
 
-    # messages.append(
-    #     {
-    #         "role": "assistant",
-    #         "content": response.choices[0].message.content
-    #     }
-    # )
 
-
-    # # print("LLM Response:")
-    # print("Assistant: " + response.choices[0].message.content)  # print(response)
-    # # Ollama -> JSON | OpenAI -> Python Object(ChatCompletion)
-    # # print(response.choices[0].message.role)
-
-
-
-    # print("Assistant(raw): " + str(response))
-    # if msg.tool_calls:
-
-    # while True:
 
     for step in range(MAX_STEPS):
-        response=client.chat.completions.create(
-                model=os.getenv("MODEL"),
-                messages=messages,
-                tools=TOOLS,
-                tool_choice="auto",   # model decides: tool or normal answer
-                # messages=[
-                #     {
-                #         "role":"user",
-                #         "content":user_input
-                #     }
-                # ]
-        )
 
-        msg=response.choices[0].message
+        full_response, tool_calls = stream_chat(messages)
 
-        if not msg.tool_calls:
+
+        if not tool_calls:
             break
 
-        log(f"Step {step+1}:  model requested {len(msg.tool_calls)} tool calls")
+        log(f"Step {step+1}:  model requested {len(tool_calls)} tool calls")
 
-        messages.append(msg) 
+        # messages.append(msg) 
+        messages.append({
+            "role": "assistant",
+            "content": full_response,
+            "tool_calls": build_tool_calls_payload(tool_calls)
+        })
 
-        for tool_call in msg.tool_calls:
-            func_name = tool_call.function.name
-            func_args = {}
-
-            try:
-                func_args = json.loads(tool_call.function.arguments or "{}")
-                log(f"🔧 {func_name}({func_args})")
-                fn=FUNCTION_NAME_TO_FUNCTION_MAP[func_name]
-                result=fn(**func_args)
-
-            except Exception as e:
-                result = f"Error while calling function '{func_name}': {e}"
-
-            log(f"   ↳ {result}")
-
+        for tool_call in tool_calls:
+            result = run_tool(tool_call)
             messages.append(
                 {
                     "role": "tool",
@@ -116,12 +156,7 @@ while True:
                 }
             )
 
-        # #2nd call to the LLM API
-        # response=client.chat.completions.create(
-        #     model=os.getenv("MODEL"),
-        #     messages=messages,
-        # )
-        # msg=response.choices[0].message
+
 
     else:
         #Ran out of steps, The model never gives the final answer.
@@ -136,12 +171,5 @@ while True:
         continue
 
 
-    messages.append(
-        {
-            "role": "assistant",
-            "content": msg.content
-        }
-    )
 
-    print("🤖 Assistant: " + (msg.content or ""))  # print(response)
 
