@@ -1,0 +1,27 @@
+Asset Management - Laptop Allocation
+
+Every employee receives a company laptop based on their job role. All laptops must be registered with the IT department before allocation.
+
+Asset Management - Device Security
+
+Employees must use company devices responsibly. Installing unauthorized software or sharing company devices with external individuals is prohibited.
+
+Asset Management - Damaged Equipment
+
+Damaged or malfunctioning equipment must be reported to IT support within 24 hours. IT will inspect the device and arrange repair or replacement.
+
+Asset Management - Lost Devices
+
+Lost or stolen company devices must be reported immediately to the IT department and HR. IT may disable access to company accounts to protect business data.
+
+Asset Management - Asset Return
+
+Employees must return all company equipment before their last working day. HR will complete the final clearance after IT verifies the returned assets.
+
+Asset Management - Replacement
+
+Laptop replacement requests require approval from the reporting manager and IT department. Replacement depends on device condition and business requirements.
+
+Asset Management - Asset Records
+
+IT maintains records of asset ID, serial number, assigned employee, allocation date, and return status.

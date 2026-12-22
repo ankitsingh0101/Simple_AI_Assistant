@@ -1,0 +1,35 @@
+Payroll - Salary Processing
+
+Employee salaries are processed monthly and normally credited on the last working day of each month. Salary processing is handled by the Finance and HR departments.
+
+Payroll - Salary Components
+
+Employee salaries may include basic salary, house rent allowance, special allowance, and other applicable benefits. The salary structure is mentioned in the employee offer letter.
+
+Payroll - Salary Deductions
+
+Applicable deductions include Provident Fund, Professional Tax, TDS, and approved unpaid leave deductions. All deductions are calculated according to applicable regulations.
+
+Payroll - Attendance Calculation
+
+Monthly salary calculations consider employee attendance, approved leaves, unpaid leave, and joining or resignation dates.
+
+Payroll - Payslips
+
+Monthly payslips are shared through the official employee portal or HR department. Employees can check their salary components and deductions.
+
+Payroll - Salary Queries
+
+Employees must contact HR or Finance if they notice incorrect salary credits, missing allowances, or unexpected deductions.
+
+Payroll - Bank Account Details
+
+Employees must provide valid bank account information for salary transfers. Changes in bank details must be communicated to HR before payroll processing.
+
+Payroll - Final Settlement
+
+Final settlement includes pending salary, approved reimbursements, applicable leave encashment, and other eligible payments after employee separation.
+
+Payroll - Confidentiality
+
+Employee salary information is confidential and must not be shared with unauthorized individuals.
