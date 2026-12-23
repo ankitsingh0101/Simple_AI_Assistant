@@ -1,6 +1,5 @@
 import os
-from unittest import result
-from unittest import result
+
 import numpy as np
 
 from openai import OpenAI
