@@ -10,6 +10,8 @@ from dotenv import load_dotenv
 from tools import TOOLS, run_tool
 from Utilities.utilities import log
 
+from memory import list_chats,load_chat,save_chat
+
 
 load_dotenv() #by default it will look for .env file in the current directory
 
@@ -25,9 +27,9 @@ messages = []
 #Safety limit : the max num of model rounds for ONE user queston.
 MAX_STEPS = 5
 
+
 #System prompt to set the behavior of the assistant
-messages.append(
-    {
+SYSTEM_MESSAGE = {
     "role": "system",
     "content": (
             "You are a helpful, humble assistant for SafeClick employees."
@@ -43,9 +45,11 @@ messages.append(
             "Keep answers under 100 words."
         )
     }
-)
+messages = [SYSTEM_MESSAGE]
+chat_file_path = None
 
 
+#Streaming in chats
 def stream_chat(history):
     stream = client.chat.completions.create(
         model=os.getenv("MODEL"),
@@ -100,7 +104,7 @@ def stream_chat(history):
     return full_response, calls_list
         
 
-
+#Tool call payload
 def build_tool_calls_payload(tool_calls):
     """
     Convert our collected tool calls  into the dict format that the API expects insidee the assistant message.
@@ -118,7 +122,34 @@ def build_tool_calls_payload(tool_calls):
     return payload
 
 
+#print the saved chat as a numbered list
+def show_chats(chats):
+    chat_number = 1
+    for chat in chats:
+        title = chat["title"]
+        count = chat["count"]
+        updated = chat["updated"]
 
+        print(f"{chat_number}. {title} - {count} messages (Last updated: {updated})")
+        chat_number+=1
+
+#Before starting the chat,offer the user to resume the last message
+existing_chat=list_chats()
+
+if existing_chat:
+    last_chat = existing_chat[0]
+    answer = input(f"Continue your last chat \"{last_chat['title']}\"? (y/n): ")
+
+    if answer =="y":
+        data = load_chat(last_chat["path"])
+        if data is not None:
+            messages = [SYSTEM_MESSAGE] + data["messages"]
+            chat_file_path = last_chat["path"]
+            print(f"Resumed: {last_chat['title']} ({len(data['messages'])} messages) ")
+
+
+
+#Chat loop
 while True:
 
     user_input = input("\n🧑 ANK:")
@@ -126,6 +157,51 @@ while True:
     if user_input.lower() in ["exit", "quit","bye","goodbye"]:
         print("Exiting the assistant. Goodbye!")
         break
+
+    #Now user can also give commands like /new, /chats, /reusme, /NEW, /CHATS, /RESUME
+    command=user_input.strip().lower()
+    if command=="/new":
+        messages = [SYSTEM_MESSAGE]
+        chat_file_path = None
+        print("Started a new chat.The old one is still saved.")
+        continue
+
+    if command=="/chats":
+        chats = list_chats()
+        if chats:
+            show_chats(chats)
+        else:
+            print("NO saved chats yet.")
+        continue
+
+    if command=="/resume":
+        chats = list_chats()
+        if not chats:
+            print("No chats to resume.")
+            continue
+
+        show_chats(chats)
+        choice = input("Enter the Chat number to resume (Press Enter to cancel): ")
+        choice=choice.strip()
+
+        if not choice:
+            continue
+
+        if not choice.isdigit() or not (1 <= int(choice) <= len(chats)):
+            print("Terminated. Invalid Choice.")
+            continue 
+
+        picked_chat=chats[int(choice)-1]
+        data=load_chat(picked_chat["path"])
+        if data is None:
+            print("That chat could not be loaded.")
+            continue
+
+        messages = [SYSTEM_MESSAGE]+data["messages"]
+        chat_file_path=picked_chat["path"]
+        print(f"Resumed: {picked_chat['title']} ({len(data['messages'])} messages)")
+        continue
+
 
     messages.append(
         {
@@ -176,7 +252,16 @@ while True:
             }
         )
         print("🤖 Assistant: " + fallback)
+        chat_file_path=save_chat(chat_file_path,  messages[1:])
         continue
+
+
+    messages.append({
+        "role": "assistant",
+        "content": full_response
+    })
+    chat_file_path=save_chat(chat_file_path,  messages[1:])
+    
 
 
 
