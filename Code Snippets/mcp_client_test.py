@@ -3,9 +3,14 @@ from pathlib import Path
 import asyncio
 
 
-SERVER_FILE = "./mcp_servers/utilityServer.py"
+# SERVER_FILE = "./mcp_servers/utilityServer.py"
 
-SAMPLE_INPUTS = {"get_city_weather": {"city": "Delhi"}}
+# SAMPLE_INPUTS = {"get_city_weather": {"city": "Delhi"}}
+
+SERVER_FILE = "./mcp_servers/knowledgeBase/knowledgeBaseServer.py"
+SAMPLE_INPUTS = {"search_knowledge_base": {"query": "What is the company's leave policy?"}}
+
+
 
 def result_to_text(result):
     parts=[]
